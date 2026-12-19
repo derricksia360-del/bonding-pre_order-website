@@ -42,8 +42,12 @@ h2{font:400 20px "Young Serif",Georgia,serif;margin:20px 0 8px}
 .name{font-weight:700}
 .desc{font-size:13px;color:var(--mute)}
 .price{color:var(--brass);font-weight:700;font-size:14px}
+.choices{display:flex;flex-direction:column;align-items:stretch;gap:6px;margin-top:10px}
+.choices>br{display:none}
+.choices select,.choices input{margin:0;width:100%;min-width:0;box-sizing:border-box}
+.choices select{padding:9px 8px;font-size:15px!important}
 .dopts{display:flex;gap:6px;flex-wrap:wrap}
-.dopts select{flex:1 1 28%;min-width:0}
+.dopts select{flex:1 1 44%;min-width:0;width:auto}
 select{margin-top:6px;max-width:100%;padding:6px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:14px "DM Sans",sans-serif}
 .qty{display:flex;align-items:center;gap:8px}
 .qty button{width:34px;height:34px;border-radius:50%;border:1px solid var(--green);background:transparent;color:var(--green);font-size:20px;line-height:1;cursor:pointer}
@@ -153,12 +157,12 @@ function itemHTML(it) {
   const pic = it.photo ? `<img src="${esc(String(it.photo).indexOf("data:") === 0 ? it.photo : "/_blob/" + it.photo)}" alt="${esc(it.name)}">` : "🍽️";
   const q = qty[it.id] || 0, o = opts(it);
   const fromCat = o.length && !it.choices;
-  const sel = o.length && q ? Array.from({ length: q }, (_, n) => `<br>${fromCat ? `<span class="desc">Free drink${q > 1 ? " " + (n + 1) : ""}: </span>` : ""}<select data-pick="${it.id}" data-n="${n}" aria-label="Choice ${n + 1} for ${esc(it.name)}">${o.map(c => `<option${((pick[it.id] && pick[it.id][n]) || o[0]) === c ? " selected" : ""}>${esc(c)}</option>`).join("")}</select>${custHTML(it.id + "|f", n, (pick[it.id] && pick[it.id][n]) || o[0])}<input class="rem" data-rem="${it.id}" data-n="${n}" value="${esc((rem[it.id] && rem[it.id][n]) || "")}" placeholder="Other remarks for this drink (optional)" aria-label="Remarks for drink ${n + 1}">`).join("") : "";
-  const dsel2 = isDrink(it) && q ? Array.from({ length: q }, (_, n) => `<br><span class="desc">Drink${q > 1 ? " " + (n + 1) : ""}:</span>${custHTML(it.id, n, it.name, tmode(it), sugarList(it))}<input class="rem" data-drem="${it.id}" data-n="${n}" value="${esc((drem[it.id] && drem[it.id][n]) || "")}" placeholder="Other remarks for this drink (optional)" aria-label="Remarks for drink ${n + 1}">`).join("") : "";
+  const sel = o.length && q ? Array.from({ length: q }, (_, n) => `<br>${fromCat ? `<span class="desc">Free drink${q > 1 ? " " + (n + 1) : ""}: </span>` : ""}<select data-pick="${it.id}" data-n="${n}" aria-label="Choice ${n + 1} for ${esc(it.name)}">${o.map(c => `<option${((pick[it.id] && pick[it.id][n]) || o[0]) === c ? " selected" : ""}>${esc(c)}</option>`).join("")}</select>${custHTML(it.id + "|f", n, (pick[it.id] && pick[it.id][n]) || o[0])}<input class="rem" data-rem="${it.id}" data-n="${n}" value="${esc((rem[it.id] && rem[it.id][n]) || "")}" placeholder="Other remarks for this drink" aria-label="Remarks for drink ${n + 1}">`).join("") : "";
+  const dsel2 = isDrink(it) && q ? Array.from({ length: q }, (_, n) => `<br><span class="desc">Drink${q > 1 ? " " + (n + 1) : ""}:</span>${custHTML(it.id, n, it.name, tmode(it), sugarList(it))}<input class="rem" data-drem="${it.id}" data-n="${n}" value="${esc((drem[it.id] && drem[it.id][n]) || "")}" placeholder="Other remarks for this drink" aria-label="Remarks for drink ${n + 1}">`).join("") : "";
   const so = sopts(it);
   const ssel = so.length && q ? Array.from({ length: q }, (_, n) => `<br><span class="desc">Sauce${q > 1 ? " " + (n + 1) : ""}: </span><select data-spick="${it.id}" data-n="${n}" aria-label="Sauce ${n + 1} for ${esc(it.name)}">${so.map(c => `<option${((spick[it.id] && spick[it.id][n]) || so[0]) === c ? " selected" : ""}>${esc(c)}</option>`).join("")}</select>`).join("") : "";
-  let h = `<div class="item"><div class="top"><div class="pic">${pic}</div><div class="info"><div class="name">${esc(it.name)}</div>${it.desc ? `<div class="desc">${esc(it.desc)}</div>` : ""}${priceLine(it) ? `<div class="price">${priceLine(it)}</div>` : ""}${q ? `<br><input class="rem" data-frem="${it.id}" value="${esc(foodRem[it.id] || "")}" placeholder="Remarks for this dish (e.g. no spicy)" aria-label="Remarks for ${esc(it.name)}">` : ""}${dsel2}${ssel}${sel}</div>
-  <div class="qty"><button data-d="-1" data-id="${it.id}" aria-label="Remove one ${esc(it.name)}">−</button><span>${q}</span><button data-d="1" data-id="${it.id}" aria-label="Add one ${esc(it.name)}">+</button></div></div>`;
+  let h = `<div class="item"><div class="top"><div class="pic">${pic}</div><div class="info"><div class="name">${esc(it.name)}</div>${it.desc ? `<div class="desc">${esc(it.desc)}</div>` : ""}${priceLine(it) ? `<div class="price">${priceLine(it)}</div>` : ""}</div>
+  <div class="qty"><button data-d="-1" data-id="${it.id}" aria-label="Remove one ${esc(it.name)}">−</button><span>${q}</span><button data-d="1" data-id="${it.id}" aria-label="Add one ${esc(it.name)}">+</button></div></div>${q ? `<div class="choices"><input class="rem" data-frem="${it.id}" value="${esc(foodRem[it.id] || "")}" placeholder="Remarks, e.g. no spicy" aria-label="Remarks for ${esc(it.name)}">${dsel2}${ssel}${sel}</div>` : ""}`;
   if (edit) {
     h += `<div class="row"><button class="btn" data-act="toggle" data-id="${it.id}">${editId === it.id ? "Close" : "Edit"}</button><button class="btn" data-act="up" data-id="${it.id}">Move up</button><button class="btn" data-act="down" data-id="${it.id}">Move down</button></div>`;
     if (editId === it.id) h += `<div class="ed">
