@@ -91,7 +91,8 @@ input,textarea{width:100%;padding:10px;border-radius:8px;border:1px solid var(--
     <label for="cpax">Number of people</label>
     <input id="cpax" inputmode="numeric" placeholder="e.g. 4">
     <label for="cnote">Special requests</label>
-    <textarea id="cnote" rows="3" placeholder="Allergies, no spicy, birthday…"></textarea>
+    <textarea id="cnote" rows="3" placeholder="Allergies, no spicy, baby chair, birthday…"></textarea>
+    <div class="row"><button type="button" class="btn" id="babychair" aria-pressed="false">+ Baby chair</button></div>
     <div class="err" id="err" role="alert"></div>
     <div id="done"></div>
   </section>
@@ -304,6 +305,12 @@ window.addEventListener("beforeunload", e => { if (dirty) { e.preventDefault(); 
 
 const sauces = (it, o) => { const c = {}; for (let n = 0; n < qty[it.id]; n++) { const d = (spick[it.id] && spick[it.id][n]) || o[0]; c[d] = (c[d] || 0) + 1; } return Object.entries(c).map(([d, k]) => k > 1 ? `${d} x${k}` : d).join("; "); };
 const drinks = (it, o) => { const c = {}; for (let n = 0; n < qty[it.id]; n++) { let d = (pick[it.id] && pick[it.id][n]) || o[0]; const ct = custTxt(it.id + "|f", n, d); if (ct) d += ": " + ct; const r = ((rem[it.id] && rem[it.id][n]) || "").trim(); if (r) d += " – " + r; c[d] = (c[d] || 0) + 1; } return Object.entries(c).map(([d, k]) => k > 1 ? `${d} x${k}` : d).join("; "); };
+$("babychair").addEventListener("click", () => {
+  const t = $("cnote"), b = $("babychair"), has = /baby chair/i.test(t.value);
+  if (has) t.value = t.value.replace(/\s*baby chair\s*,?/i, "").replace(/^[\s,]+|[\s,]+$/g, "");
+  else t.value = (t.value.trim() ? t.value.trim().replace(/,$/, "") + ", " : "") + "Baby chair";
+  b.classList.toggle("fill", !has); b.setAttribute("aria-pressed", String(!has)); b.textContent = has ? "+ Baby chair" : "✓ Baby chair";
+});
 $("send").addEventListener("click", () => {
   const items = all().filter(it => qty[it.id]);
   const name = $("cname").value.trim();
