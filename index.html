@@ -1,0 +1,315 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<title>Bonding Café – Pre-order</title>
+<meta name="claude:search" content="Mobile pre-order page for Bonding Café. Customers browse the menu with photos, add items to a cart, add name, dine-in time and requests, then send the order to the café on WhatsApp. The owner can edit menu, prices and photos in the page. Green and brass look.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Young+Serif&amp;family=DM+Sans:wght@400;500;700&amp;display=swap">
+<style>
+:root{--bg:#f5f6f1;--card:#fff;--ink:#1c2620;--mute:#5d6b62;--line:#dde2d8;--green:#1f4d3a;--brass:#9a6b12;--onGreen:#fff;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#121a15;--card:#1a251e;--ink:#eef1ea;--mute:#9fb0a4;--line:#2b3a31;--green:#4f9c78;--brass:#d9a441;--onGreen:#0d1a13}}
+:root[data-theme="dark"]{--bg:#121a15;--card:#1a251e;--ink:#eef1ea;--mute:#9fb0a4;--line:#2b3a31;--green:#4f9c78;--brass:#d9a441;--onGreen:#0d1a13}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+button{touch-action:manipulation;-webkit-appearance:none;appearance:none}
+input:not([type=file]):not([type=checkbox]),textarea{-webkit-appearance:none;appearance:none;border-radius:8px}
+input[type=checkbox]{-webkit-appearance:checkbox;appearance:checkbox;width:22px!important;height:22px;padding:0;flex:none;accent-color:var(--brass);cursor:pointer}
+select{font-size:16px!important;border-radius:8px}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 "DM Sans",system-ui,sans-serif;padding-bottom:calc(110px + env(safe-area-inset-bottom,0px))}
+header{padding:28px 20px 12px;max-width:640px;margin:auto}
+h1{font:400 34px/1.1 "Young Serif",Georgia,serif;margin:0 0 6px;color:var(--green)}
+header p{margin:0;color:var(--mute)}
+main{max-width:640px;margin:auto;padding:0 16px}
+.owner{position:fixed;top:calc(env(safe-area-inset-top,0px) + 8px);right:12px;z-index:20;display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}.owner[hidden]{display:none}.owner .btn{background:var(--card)}.owner .btn.fill{background:var(--green)}
+.btn{border:1px solid var(--green);background:transparent;color:var(--green);padding:8px 14px;border-radius:10px;font:500 14px "DM Sans",sans-serif;cursor:pointer}
+.btn.fill{background:var(--green);color:var(--onGreen)}
+.btn.del{border-color:#c0392b;color:#c0392b}
+.tabs{display:flex;gap:8px;margin:14px 0;overflow-x:auto}
+.tabs button{flex:none;border:1px solid var(--line);background:var(--card);color:var(--ink);padding:9px 16px;border-radius:99px;font:500 15px "DM Sans",sans-serif;cursor:pointer}
+.tabs button[aria-pressed="true"]{background:var(--green);color:var(--onGreen);border-color:var(--green)}
+.note{border-left:4px solid var(--brass);padding:8px 12px;margin:0 0 14px;background:var(--card);border-radius:0 8px 8px 0;font-size:14px}
+h2{font:400 20px "Young Serif",Georgia,serif;margin:20px 0 8px}
+.item{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px;margin-bottom:10px}
+.top{display:flex;gap:12px;align-items:center}
+.pic{flex:none;width:72px;height:72px;border-radius:10px;background:var(--line);display:grid;place-items:center;font-size:30px;overflow:hidden}
+.pic img{width:100%;height:100%;object-fit:cover}
+.info{flex:1;min-width:0}
+.name{font-weight:700}
+.desc{font-size:13px;color:var(--mute)}
+.price{color:var(--brass);font-weight:700;font-size:14px}
+select{margin-top:6px;max-width:100%;padding:6px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:14px "DM Sans",sans-serif}
+.qty{display:flex;align-items:center;gap:8px}
+.qty button{width:34px;height:34px;border-radius:50%;border:1px solid var(--green);background:transparent;color:var(--green);font-size:20px;line-height:1;cursor:pointer}
+button:focus-visible{outline:3px solid var(--brass);outline-offset:2px}
+.qty span{min-width:18px;text-align:center;font-weight:700}
+.panel{background:var(--card);border:1px dashed var(--brass);border-radius:12px;padding:12px;margin:0 0 12px}
+.ed{margin-top:10px;padding-top:10px;border-top:1px dashed var(--line)}
+label{display:block;font-weight:700;font-size:14px;margin:10px 0 4px}
+input,textarea{width:100%;padding:10px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:16px "DM Sans",sans-serif}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.details{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px;margin-top:22px}
+.err{color:#c0392b;font-size:14px;margin-top:8px;min-height:20px}
+.bar{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--line);padding:12px 16px calc(12px + env(safe-area-inset-bottom,0px))}
+.bar div{max-width:640px;margin:auto;display:flex;align-items:center;gap:12px}
+.total{flex:1;font-size:14px;color:var(--mute)}
+.total b{display:block;font-size:20px;color:var(--ink)}
+#send{border:0;background:#1fa855;color:#fff;font:700 16px "DM Sans",sans-serif;padding:13px 18px;border-radius:12px;cursor:pointer}
+.chips{display:flex;gap:8px;overflow-x:auto;margin:0 0 6px}.chips button{flex:none;border:1px solid var(--line);background:var(--card);color:var(--ink);padding:6px 12px;border-radius:99px;font:500 14px "DM Sans",sans-serif;cursor:pointer}
+#msg{max-width:640px;margin:8px auto 0;padding:0 16px;color:var(--mute);font-size:14px}
+#inapp{position:sticky;top:0;z-index:30;background:var(--brass);color:#fff;padding:calc(10px + env(safe-area-inset-top,0px)) 16px 10px;font-size:14px}
+#inapp[hidden]{display:none}
+#inapp .in{max-width:640px;margin:auto}
+#inapp b{display:block;margin-bottom:2px}
+#inapp .row{margin-top:8px}
+#inapp .btn{background:#fff;color:#1c2620;border-color:#fff}
+#inapp .help{margin-top:6px;font-size:13px}
+</style>
+<style>artifact-sync,artifact-local{display:contents}</style></head>
+<body>
+<div id="inapp" hidden=""><div class="in"><b>Open this in Chrome</b>This page is inside WhatsApp, where ordering and links may not work properly.<div class="row"><button class="btn" id="openb" type="button">Open in Chrome</button><button class="btn" id="copyb" type="button">Copy link</button></div><div class="help" id="inapph"></div></div></div>
+<header>
+  <h1 id="shop"></h1>
+  <p>Pre-order before you dine in. Pick your items, then send the order to us on WhatsApp.</p>
+</header>
+<div class="owner" id="owner" hidden=""></div>
+<div id="msg" role="status"></div>
+<main>
+  <div id="app"><p class="desc">Loading menu… If this stays blank, open this link in Safari or Chrome.</p></div>
+  <section class="details">
+    <label for="cname">Your name</label>
+    <input id="cname" autocomplete="name">
+    <label for="ctime">Dine-in date and time</label>
+    <input id="ctime" placeholder="e.g. Sat 20 Dec, 7pm">
+    <label for="cpax">Number of people</label>
+    <input id="cpax" inputmode="numeric" placeholder="e.g. 4">
+    <label for="cnote">Special requests</label>
+    <textarea id="cnote" rows="3" placeholder="Allergies, no spicy, birthday…"></textarea>
+    <div class="err" id="err" role="alert"></div>
+    <div id="done"></div>
+  </section>
+</main>
+<div class="bar"><div>
+  <div class="total">Total<b id="total">RM 0.00</b></div>
+  <button id="send">Send order on WhatsApp</button>
+</div></div>
+
+<script type="application/json" id="state">{"shop":"Bonding Café","number":"60194051518","sections":[{"id":"imxsxf8sr491","title":"Weekdays Menu","note":"","cats":[{"id":"imxsxrsti3d6","name":"Toast & Bread","items":[{"id":"imxsxry0o52v","name":"Bonding Big Breakfast","price":19,"desc":"","photo":"","choices":""},{"id":"imxsy5ece4lh","name":"Soft Boiled Eggs with Toast","price":7,"desc":"","photo":"","choices":""},{"id":"imxsy69mm78a","name":"Chicken Ham & Cheese Sandwich","price":13.5,"desc":"","photo":"","choices":""},{"id":"imxsy6skt6y2","name":"Beef Ham & Cheese Sandwich","price":14,"desc":"","photo":"","choices":""},{"id":"imxsy7xfq1tr","name":"Kaya Butter Toast","price":4.5,"desc":"","photo":"","choices":""},{"id":"imxsy886w1qj","name":"Peanut Butter Toast","price":4.5,"desc":"","photo":"","choices":""}]},{"id":"imxsybrvq52d","name":"Lunch Set Promotion ONLY RM14.50 Time: 10:00am - 2:00pm","items":[{"id":"imxsycpm37aq","name":"Chicken Aglio Olio ","price":14.5,"desc":"","photo":"","choices":""},{"id":"imxsyhxjy4z8","name":"Nasi Ayam Gepuk","price":14.5,"desc":"","photo":"","choices":""},{"id":"imxsyic083b4","name":"Nasi Ayam Penyet","price":14.5,"desc":"","photo":"","choices":""},{"id":"imxsyior026","name":"Grilled Chicken Chop with French Fries","price":14.5,"desc":"","photo":"","choices":""},{"id":"imxsyj5qv2tn","name":"Buttermilk Chicken Rice","price":14.5,"desc":"","photo":"","choices":""},{"id":"imxsyjirm20s","name":"Sweet & Sour Chicken Rice","price":14.5,"desc":"","photo":"","choices":""},{"id":"imxsyjue268u","name":"Chicken Curry Rice","price":14.5,"desc":"","photo":"","choices":""},{"id":"imxsyk7o62u0","name":"Chicken Curry Noodle","price":14.5,"desc":"","photo":"","choices":""},{"id":"imxsykgvp2a9","name":"Nasi Goreng Kampung","price":14.5,"desc":"","photo":"","choices":""}],"free":"Iced Lemon Tea or Iced Black Coffee"},{"id":"imxsyu2tc406","name":"Pasta","items":[{"id":"imxsyuqxf2hk","name":"Seafood Spaghetti Carbonara","price":26,"desc":"","photo":"","choices":"Free Iced Lemon Tea or Iced Black Coffee"},{"id":"imxsyy3lg4s","name":" Seafood Spaghetti Aglio Olio","price":26,"desc":"","photo":"","choices":"Free Iced Lemon Tea or Iced Black Coffee"},{"id":"imxsz1hm775n","name":"Seafood Spaghetti Arrabbiata","price":26,"desc":"","photo":"","choices":"Free Iced Lemon Tea or Iced Black Coffee"},{"id":"imxsz3iqo2k0","name":"Chicken & Ham Carbonara Spaghetti","price":24,"desc":"","photo":"","choices":"Free Iced Lemon Tea or Iced Black Coffee"},{"id":"imxsz53qi2xe","name":"Baked Macaroni with Ham & Cheese","price":24,"desc":"","photo":"","choices":"Free Iced Lemon Tea or Iced Black Coffee"},{"id":"imxsz5iwg75g","name":"Salted Egg Chicken Chop Spaghetti","price":29,"desc":"","photo":"","choices":"Free Iced Lemon Tea or Iced Black Coffee"}],"free":"Free Iced Lemon Tea or Iced Black Coffee"},{"id":"imxtw1tjw3g9","name":"Special Chicken Chop Series","items":[{"id":"imxtw2lsq7os","name":"Classic Grilled Chicken Chop (All serve with French Fries)","price":19,"desc":"Tender grilled chicken chop served with your choice of sauce.","photo":"","choices":"Free Iced Lemon Tea or Iced Black Coffee","sauces":"Black Pepper, Mushroom, Onion"},{"id":"imxtw3rk53t1","name":"Breaded Chicken Chop with Creamy Salted Egg Sauce (All serve with French Fries)","price":25,"desc":"Crispy golden breaded chicken chop topped with rich, creamy salted egg sauce.","photo":"","choices":"Free Iced Lemon Tea or Iced Black Coffee","nosauce":true},{"id":"imxtw795x2kl","name":"Korean Fried Chicken Chop (All serve with White Rice)","price":23,"desc":"Fried boneless chicken glazed with a delicious Korean-inspired sauce.","photo":"","choices":"Free Iced Lemon Tea or Iced Black Coffee","nosauce":true},{"id":"imxtwb4al652","name":"Teriyaki Grilled Chicken Chop (All serve with White Rice)","price":23,"desc":"Grilled to perfection and coated with a sweet and savoury teriyaki glaze","photo":"","choices":"Free Iced Lemon Tea or Iced Black Coffee","nosauce":true},{"id":"imxtwcwfx7af","name":"Breaded Chicken Chop with Cheesy Sauce (All serve with French Fries)","price":25,"desc":"Crispy breaded chicken chop generously topped with creamy, cheesy sauce.","photo":"","choices":"Free Iced Lemon Tea or Iced Black coffee","nosauce":true},{"id":"imxtwf9do421","name":"Cheese Baked Grilled Chicken Chop (All serve with French Fries)","price":25,"desc":"Grilled chicken chop baked with a delicious layer of melted cheese","photo":"","choices":"Free Iced Lemon Tea or Iced Black Coffee","nosauce":true}],"free":"Free Iced Lemon Tea or Iced Black Coffee"},{"id":"imxtwloyp3tz","name":"Fish & Chips Series","items":[{"id":"imxtwmcz259c","name":"Pollock Fish & Chips","price":28,"desc":"","photo":"","choices":"","nosauce":true},{"id":"imxtwn1op1bo","name":"Seabass Fish & Chips","price":35,"desc":"","photo":"","choices":"","nosauce":true},{"id":"imxtwnyh02rj","name":"Red Fish & Chips","price":34,"desc":"","photo":"","choices":"","nosauce":true},{"id":"imxtwo9zz2l9","name":"Kaci Fish & Chips","price":35,"desc":"","photo":"","choices":"","nosauce":true},{"id":"imxtwowsa6li","name":"Talipia Fish & Chips","price":28,"desc":"","photo":"","choices":"","nosauce":true},{"id":"imxtwqlvx7kn","name":"Tempura Cod Fish Fillet & Chips","price":38,"desc":"","photo":"","choices":"","nosauce":true}]}]},{"id":"imxsxftdr109","title":"Weekends/Night Menu","note":"","cats":[]}]}</script>
+
+<script>
+window.addEventListener("error", e => { const m = document.getElementById("msg"); if (m) m.textContent = "Page error: " + (e.message || "unknown") + " (line " + e.lineno + ")"; });
+const SRC = "<!DOCTYPE html>\n" + document.documentElement.outerHTML; // pristine copy, used when saving
+let S = JSON.parse(document.getElementById("state").textContent);
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const rm = n => "RM " + (+n || 0).toFixed(2);
+const uid = () => "i" + Date.now().toString(36) + Math.floor(Math.random() * 1e4).toString(36);
+const qty = {}, pick = {}, spick = {}, rem = {}, foodRem = {};
+let active = 0, edit = false, canEdit = false, editId = null, dirty = false, assets = null, armed = "";
+/* older saved menus kept items directly in a section: turn them into categories */
+for (const s of S.sections) if (!s.cats) {
+  const cats = [];
+  for (const it of (s.items || [])) { const n = it.group || ""; let c = cats.find(x => x.name === n); if (!c) { c = { id: uid(), name: n, items: [] }; cats.push(c); } delete it.group; c.items.push(it); }
+  s.cats = cats; delete s.items;
+}
+const all = () => S.sections.flatMap(s => s.cats.flatMap(c => c.items));
+const loc = id => { for (const s of S.sections) for (const c of s.cats) { const i = c.items.findIndex(x => x.id === id); if (i >= 0) return { c, i }; } return null; };
+const find = id => { const l = loc(id); return l && l.c.items[l.i]; };
+const opts = it => { const l = loc(it.id); return (it.choices || (l && l.c.free) || "").split(/,|\s+or\s+/i).map(x => x.trim()).filter(Boolean); };
+const sopts = it => { if (it.nosauce) return []; const l = loc(it.id); return (it.sauces || (l && l.c.sauce) || "").split(/,|\s+or\s+/i).map(x => x.trim()).filter(Boolean); };
+const say = t => { $("msg").textContent = t || ""; };
+
+function itemHTML(it) {
+  const pic = it.photo ? `<img src="/_blob/${esc(it.photo)}" alt="${esc(it.name)}">` : "🍽️";
+  const q = qty[it.id] || 0, o = opts(it);
+  const fromCat = o.length && !it.choices;
+  const sel = o.length && q ? Array.from({ length: q }, (_, n) => `<br>${fromCat ? `<span class="desc">Free drink${q > 1 ? " " + (n + 1) : ""}: </span>` : ""}<select data-pick="${it.id}" data-n="${n}" aria-label="Choice ${n + 1} for ${esc(it.name)}">${o.map(c => `<option${((pick[it.id] && pick[it.id][n]) || o[0]) === c ? " selected" : ""}>${esc(c)}</option>`).join("")}</select><input class="rem" data-rem="${it.id}" data-n="${n}" value="${esc((rem[it.id] && rem[it.id][n]) || "")}" placeholder="Remarks for this drink (e.g. less ice, no sugar)" aria-label="Remarks for drink ${n + 1}">`).join("") : "";
+  const so = sopts(it);
+  const ssel = so.length && q ? Array.from({ length: q }, (_, n) => `<br><span class="desc">Sauce${q > 1 ? " " + (n + 1) : ""}: </span><select data-spick="${it.id}" data-n="${n}" aria-label="Sauce ${n + 1} for ${esc(it.name)}">${so.map(c => `<option${((spick[it.id] && spick[it.id][n]) || so[0]) === c ? " selected" : ""}>${esc(c)}</option>`).join("")}</select>`).join("") : "";
+  let h = `<div class="item"><div class="top"><div class="pic">${pic}</div><div class="info"><div class="name">${esc(it.name)}</div>${it.desc ? `<div class="desc">${esc(it.desc)}</div>` : ""}${+it.price ? `<div class="price">${rm(it.price)}</div>` : ""}${q ? `<br><input class="rem" data-frem="${it.id}" value="${esc(foodRem[it.id] || "")}" placeholder="Remarks for this dish (e.g. no spicy)" aria-label="Remarks for ${esc(it.name)}">` : ""}${ssel}${sel}</div>
+  <div class="qty"><button data-d="-1" data-id="${it.id}" aria-label="Remove one ${esc(it.name)}">−</button><span>${q}</span><button data-d="1" data-id="${it.id}" aria-label="Add one ${esc(it.name)}">+</button></div></div>`;
+  if (edit) {
+    h += `<div class="row"><button class="btn" data-act="toggle" data-id="${it.id}">${editId === it.id ? "Close" : "Edit"}</button><button class="btn" data-act="up" data-id="${it.id}">Move up</button><button class="btn" data-act="down" data-id="${it.id}">Move down</button></div>`;
+    if (editId === it.id) h += `<div class="ed">
+      <label>Name</label><input data-f="name" data-id="${it.id}" value="${esc(it.name)}">
+      <label>Price (RM, 0 for no price)</label><input data-f="price" data-id="${it.id}" inputmode="decimal" value="${esc(it.price)}">
+      <label>Description</label><input data-f="desc" data-id="${it.id}" value="${esc(it.desc)}">
+      <label>Choices, separated by commas (e.g. free drink options)</label><input data-f="choices" data-id="${it.id}" value="${esc(it.choices)}">
+      <label>Sauce choices, separated by commas (optional)</label><input data-f="sauces" data-id="${it.id}" value="${esc(it.sauces)}" placeholder="e.g. Black Pepper, Mushroom">
+      <label style="display:flex;gap:10px;align-items:flex-start;margin-top:12px;font-weight:600"><input type="checkbox" data-nosauce="${it.id}"${it.nosauce ? "" : " checked"} style="width:auto;margin-top:3px;flex:none"><span>Customer chooses a sauce for this dish<br><span style="font-weight:400" class="desc">Untick if this dish has no sauce choice. It uses the category’s sauces unless you fill in the box above.</span></span></label>
+      <label>Photo</label>${assets ? `<input type="file" accept="image/*" data-photo="${it.id}">` : `<button class="btn fill" data-act="allowphoto">Allow photo upload</button>`}
+      <div class="row">${it.photo ? `<button class="btn" data-act="nophoto" data-id="${it.id}">Remove photo</button>` : ""}<button class="btn del" data-act="delitem" data-id="${it.id}">${armed === "i" + it.id ? "Tap again to delete" : "Delete item"}</button></div></div>`;
+  }
+  return h + "</div>";
+}
+
+function render() {
+  $("shop").textContent = S.shop;
+  if (active >= S.sections.length) active = Math.max(0, S.sections.length - 1);
+  let h = "";
+  if (edit) h += `<div class="panel"><b>Café details</b><label>Café name</label><input data-s="shop" value="${esc(S.shop)}"><label>WhatsApp number for orders (country code, digits only)</label><input data-s="number" inputmode="numeric" value="${esc(S.number)}"></div>`;
+  h += `<nav class="tabs" aria-label="Menus">${S.sections.map((s, i) => `<button data-tab="${i}" aria-pressed="${i === active}">${esc(s.title)}</button>`).join("")}${edit ? `<button data-act="addsec">+ Menu</button>` : ""}</nav>`;
+  const s = S.sections[active];
+  if (s) {
+    if (edit) h += `<div class="panel"><b>This menu</b><label>Menu name</label><input data-sec="title" value="${esc(s.title)}"><label>Notice shown above the menu (optional)</label><input data-sec="note" value="${esc(s.note)}"><div class="row"><button class="btn fill" data-act="addcat">+ Add category</button><button class="btn del" data-act="delsec">${armed === "s" + active ? "Tap again to delete menu" : "Delete menu"}</button></div></div>`;
+    else if (s.note) h += `<p class="note">${esc(s.note)}</p>`;
+    const shown = edit ? s.cats : s.cats.filter(c => c.items.length);
+    if (!edit && shown.length > 1) h += `<nav class="chips" aria-label="Categories">${shown.map(c => `<button data-jump="${c.id}">${esc(c.name || "Menu")}</button>`).join("")}</nav>`;
+    for (const c of shown) {
+      h += `<div id="cat-${c.id}">`;
+      if (edit) h += `<div class="panel"><label style="margin-top:0">Category name</label><input data-cat-name="${c.id}" value="${esc(c.name)}" placeholder="e.g. Toast & Bread"><label>Free drink choices for every item here (optional, separate with commas)</label><input data-cat-free="${c.id}" value="${esc(c.free)}" placeholder="e.g. Iced Lemon Tea, Iced Black Coffee"><label>Sauce choices for every item here (optional, separate with commas)</label><input data-cat-sauce="${c.id}" value="${esc(c.sauce)}" placeholder="e.g. Black Pepper, Mushroom, Sweet &amp; Sour"><div class="row"><button class="btn fill" data-act="additem" data-cat="${c.id}">+ Add item</button><button class="btn" data-act="catup" data-cat="${c.id}">Move up</button><button class="btn" data-act="catdown" data-cat="${c.id}">Move down</button><button class="btn del" data-act="delcat" data-cat="${c.id}">${armed === "c" + c.id ? "Tap again to delete category" : "Delete category"}</button></div></div>`;
+      else if (c.name || c.free) h += `${c.name ? `<h2>${esc(c.name)}</h2>` : ""}${c.free ? `<p class="note">Includes a free drink: ${esc(c.free)}</p>` : ""}`;
+      h += c.items.map(itemHTML).join("");
+      if (edit && !c.items.length) h += `<p class="desc">No items in this category yet.</p>`;
+      h += `</div>`;
+    }
+    if (!shown.length) h += `<p class="desc">${edit ? "No categories yet. Tap + Add category." : "This menu is coming soon."}</p>`;
+  }
+  $("app").innerHTML = h;
+  total();
+  ownerBar();
+}
+function total() { $("total").innerHTML = `Total<b>${rm(all().reduce((a, it) => a + (qty[it.id] || 0) * (+it.price || 0), 0))}</b>`; }
+function ownerBar() {
+  const o = $("owner"); o.hidden = !canEdit;
+  if (!canEdit) return;
+  o.innerHTML = `<button class="btn ${edit ? "fill" : ""}" data-act="mode">${edit ? "Done editing" : "Edit menu"}</button>${dirty ? `<button class="btn fill" data-act="save">Save changes</button>` : ""}`;
+}
+const swap = (a, i, j) => { if (j >= 0 && j < a.length) { [a[i], a[j]] = [a[j], a[i]]; dirty = true; } };
+
+document.addEventListener("click", async e => {
+  const b = e.target.closest("button"); if (!b) return;
+  const id = b.dataset.id, act = b.dataset.act, sec = S.sections[active], cid = b.dataset.cat;
+  if (b.dataset.tab) { active = +b.dataset.tab; editId = null; armed = ""; render(); return; }
+  if (b.dataset.jump) { const el = $("cat-" + b.dataset.jump); if (el) el.scrollIntoView({ behavior: "smooth", block: "start" }); return; }
+  if (b.dataset.d) { qty[id] = Math.max(0, (qty[id] || 0) + +b.dataset.d); render(); return; }
+  if (!act) return;
+  if (!["delitem", "delsec", "delcat"].includes(act)) armed = "";
+  if (act === "mode") { edit = !edit; editId = null; render(); }
+  else if (act === "toggle") { editId = editId === id ? null : id; render(); }
+  else if (act === "up" || act === "down") { const l = loc(id); swap(l.c.items, l.i, act === "up" ? l.i - 1 : l.i + 1); render(); }
+  else if (act === "additem") { const c = sec.cats.find(x => x.id === cid), n = { id: uid(), name: "New item", price: 0, desc: "", photo: "", choices: "" }; c.items.push(n); editId = n.id; dirty = true; render(); }
+  else if (act === "delitem") { if (armed === "i" + id) { const l = loc(id); l.c.items.splice(l.i, 1); delete qty[id]; editId = null; dirty = true; armed = ""; } else armed = "i" + id; render(); }
+  else if (act === "nophoto") { find(id).photo = ""; dirty = true; render(); }
+  else if (act === "addcat") { sec.cats.push({ id: uid(), name: "New category", items: [] }); dirty = true; render(); }
+  else if (act === "catup" || act === "catdown") { const i = sec.cats.findIndex(x => x.id === cid); swap(sec.cats, i, act === "catup" ? i - 1 : i + 1); render(); }
+  else if (act === "delcat") { if (armed === "c" + cid) { const c = sec.cats.find(x => x.id === cid); c.items.forEach(it => delete qty[it.id]); sec.cats = sec.cats.filter(x => x.id !== cid); dirty = true; armed = ""; } else armed = "c" + cid; render(); }
+  else if (act === "addsec") { S.sections.push({ id: uid(), title: "New menu", note: "", cats: [] }); active = S.sections.length - 1; dirty = true; render(); }
+  else if (act === "delsec") { if (armed === "s" + active) { S.sections.splice(active, 1); dirty = true; armed = ""; } else armed = "s" + active; render(); }
+  else if (act === "allowphoto") { try { const p = await claude.use("permissions"); if (p) await p.request(["assets"]); assets = await claude.use("assets"); say(assets ? "" : "Photo upload isn’t available for this account."); } catch (err) { say("Couldn’t turn on photo upload."); } render(); }
+  else if (act === "copy") { const ta = $("otext"); ta.focus(); ta.select(); ta.setSelectionRange(0, 99999); try { await navigator.clipboard.writeText(ta.value); } catch (err) { try { document.execCommand("copy"); } catch (e2) {} } b.textContent = "Copied ✓"; }
+  else if (act === "save") await save();
+});
+document.addEventListener("input", e => {
+  const t = e.target;
+  if (t.dataset.f) { const it = find(t.dataset.id); it[t.dataset.f] = t.dataset.f === "price" ? (parseFloat(t.value) || 0) : t.value; dirty = true; ownerBar(); }
+  else if (t.dataset.sec) { S.sections[active][t.dataset.sec] = t.value; dirty = true; ownerBar(); }
+  else if (t.dataset.frem) { foodRem[t.dataset.frem] = t.value; }
+  else if (t.dataset.rem) { const a = rem[t.dataset.rem] || (rem[t.dataset.rem] = []); a[+t.dataset.n] = t.value; }
+  else if (t.dataset.catSauce) { S.sections[active].cats.find(c => c.id === t.dataset.catSauce).sauce = t.value; dirty = true; ownerBar(); }
+  else if (t.dataset.catFree) { S.sections[active].cats.find(c => c.id === t.dataset.catFree).free = t.value; dirty = true; ownerBar(); }
+  else if (t.dataset.catName) { S.sections[active].cats.find(c => c.id === t.dataset.catName).name = t.value; dirty = true; ownerBar(); }
+  else if (t.dataset.s) { S[t.dataset.s] = t.dataset.s === "number" ? t.value.replace(/\D/g, "") : t.value; dirty = true; ownerBar(); }
+});
+document.addEventListener("change", async e => {
+  if (e.target.dataset && e.target.dataset.nosauce) { find(e.target.dataset.nosauce).nosauce = !e.target.checked; dirty = true; ownerBar(); return; }
+  const t = e.target;
+  if (t.dataset.spick) { const a = spick[t.dataset.spick] || (spick[t.dataset.spick] = []); a[+t.dataset.n] = t.value; }
+  if (t.dataset.pick) { const a = pick[t.dataset.pick] || (pick[t.dataset.pick] = []); a[+t.dataset.n] = t.value; }
+  if (t.dataset.photo && t.files[0]) {
+    if (!assets) { say("Tap Allow photo upload first."); return; }
+    try {
+      say("Uploading photo…");
+      const bmp = await createImageBitmap(t.files[0]), k = Math.min(1, 900 / Math.max(bmp.width, bmp.height));
+      const c = document.createElement("canvas"); c.width = Math.round(bmp.width * k); c.height = Math.round(bmp.height * k);
+      c.getContext("2d").drawImage(bmp, 0, 0, c.width, c.height);
+      const blob = await new Promise(r => c.toBlob(r, "image/jpeg", 0.82));
+      const up = await assets.upload(blob);
+      find(t.dataset.photo).photo = up.id; dirty = true; say(""); render();
+    } catch (err) { say("Photo upload failed: " + (err.message || err.code || "try again")); }
+  }
+});
+
+async function save() {
+  try {
+    say("Saving…");
+    const a = await claude.use("artifact");
+    if (!a) { say("Saving isn’t available in this view."); return; }
+    const json = JSON.stringify(S).replace(/</g, "\\u003c");
+    const html = SRC.replace(/(<script type="application\/json" id="state">)[\s\S]*?(<\/script>)/, (m, a1, a2) => a1 + json + a2);
+    await a.publish(html);
+    dirty = false; say("Saved. The link now shows your changes.");
+  } catch (err) {
+    if (err.code === "conflict") return;
+    say(err.code === "not_writer" || err.code === "not_granted" ? "Only the owner can save changes." : "Couldn’t save: " + (err.message || err.code || "try again"));
+  }
+}
+
+const sauces = (it, o) => { const c = {}; for (let n = 0; n < qty[it.id]; n++) { const d = (spick[it.id] && spick[it.id][n]) || o[0]; c[d] = (c[d] || 0) + 1; } return Object.entries(c).map(([d, k]) => k > 1 ? `${d} x${k}` : d).join("; "); };
+const drinks = (it, o) => { const c = {}; for (let n = 0; n < qty[it.id]; n++) { let d = (pick[it.id] && pick[it.id][n]) || o[0]; const r = ((rem[it.id] && rem[it.id][n]) || "").trim(); if (r) d += " – " + r; c[d] = (c[d] || 0) + 1; } return Object.entries(c).map(([d, k]) => k > 1 ? `${d} x${k}` : d).join("; "); };
+$("send").addEventListener("click", () => {
+  const items = all().filter(it => qty[it.id]);
+  const name = $("cname").value.trim();
+  if (!items.length) { $("err").textContent = "Add at least one item to your order."; return; }
+  if (!name) { $("err").textContent = "Enter your name so we can find your order."; $("cname").focus(); return; }
+  $("err").textContent = "";
+  const totalAmt = items.reduce((a, it) => a + qty[it.id] * (+it.price || 0), 0);
+  const fmt = it => { const o = opts(it), so = sopts(it); return `• ${qty[it.id]} x ${it.name}${o.length ? ` (${drinks(it, o)})` : ""}${so.length ? ` – Sauce: ${sauces(it, so)}` : ""}${+it.price ? ` – ${rm(qty[it.id] * it.price)}` : ""}${(foodRem[it.id] || "").trim() ? `\n   Remarks: ${foodRem[it.id].trim()}` : ""}`; };
+  const lines = [];
+  for (const s of S.sections) {
+    const sl = [];
+    for (const c of s.cats) { const ci = c.items.filter(it => qty[it.id]); if (ci.length) sl.push(`_${(c.name || "").trim() || "Menu"}_`, ...ci.map(fmt)); }
+    if (sl.length) lines.push(`*${s.title.trim()}*`, ...sl, "");
+  }
+  if (lines[lines.length - 1] === "") lines.pop();
+  const t = $("ctime").value.trim(), p = $("cpax").value.trim(), n = $("cnote").value.trim();
+  const parts = [`*New pre-order – ${S.shop}*`, `Name: ${name}`];
+  if (t) parts.push(`Dine-in: ${t}`); if (p) parts.push(`People: ${p}`);
+  parts.push("", ...lines, "", `*Total: ${rm(totalAmt)}*`); if (n) parts.push(`Special requests: ${n}`);
+  const text = parts.join("\n");
+  const url = `https://api.whatsapp.com/send?phone=${S.number}&text=${encodeURIComponent(text)}`;
+  $("done").innerHTML = `<div class="panel"><b>Your order is ready</b><p class="desc">Tap the green button to open WhatsApp, then press Send. If it doesn’t open, tap Copy order and paste it into a WhatsApp chat with us.</p><textarea id="otext" rows="8" readonly>${esc(text)}</textarea><div class="row"><a class="btn" id="wa" target="_blank" rel="noopener noreferrer" href="${url}" style="text-decoration:none;background:#1fa855;border-color:#1fa855;color:#fff">Open WhatsApp</a><button class="btn" data-act="copy">Copy order</button></div></div>`;
+  $("done").scrollIntoView({ behavior: "smooth", block: "center" });
+});
+
+/* in-app browser helper (WhatsApp, Facebook, Instagram, etc.) */
+(function () {
+  const ua = navigator.userAgent || "";
+  const ios = /iPhone|iPad|iPod/i.test(ua), android = /Android/i.test(ua);
+  const inApp = /WhatsApp|FBAN|FBAV|FB_IAB|Instagram|Line\/|MicroMessenger|; wv\)/i.test(ua) || (ios && !/Safari|CriOS|FxiOS/i.test(ua));
+  if (!inApp) return;
+  const url = location.href.split("#")[0];
+  $("inapp").hidden = false;
+  if (android) setTimeout(() => $("openb").click(), 400);
+  $("inapph").textContent = ios
+    ? "Tap Open in Chrome. If Chrome isn’t installed, tap the ⋯ or share icon and choose “Open in Safari”."
+    : "If the button does nothing, tap the ⋮ menu at the top right, then choose “Open in browser”.";
+  $("openb").addEventListener("click", () => {
+    if (android) {
+      location.href = "intent://" + location.host + location.pathname + location.search + "#Intent;scheme=https;package=com.android.chrome;S.browser_fallback_url=" + encodeURIComponent(url) + ";end";
+    } else if (ios) {
+      location.href = "googlechromes://" + location.host + location.pathname + location.search;
+      setTimeout(() => { $("inapph").textContent = "If Chrome didn’t open, it may not be installed. Tap Copy link and paste it into your browser."; }, 1500);
+    } else {
+      $("inapph").textContent = "Tap Copy link and paste it into Chrome.";
+    }
+  });
+  $("copyb").addEventListener("click", async () => {
+    try { await navigator.clipboard.writeText(url); } catch (e) {
+      const t = document.createElement("textarea"); t.value = url; document.body.appendChild(t); t.select();
+      try { document.execCommand("copy"); } catch (e2) {} t.remove();
+    }
+    $("copyb").textContent = "Link copied ✓";
+  });
+})();
+
+render();
+(async () => {
+  try {
+    if (typeof claude === "undefined") return;
+    const user = await claude.use("user");
+    canEdit = !!(user && await user.canEdit());
+    if (canEdit) ownerBar();
+  } catch (e) {}
+})();
+</script></body></html>
