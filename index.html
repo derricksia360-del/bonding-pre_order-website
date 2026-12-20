@@ -311,12 +311,12 @@ document.addEventListener("change", async e => {
   if (t.dataset.photo && t.files[0]) {
     try {
       say("Adding photo…");
-      const bmp = await createImageBitmap(t.files[0]), k = Math.min(1, 480 / Math.max(bmp.width, bmp.height));
+      const bmp = await createImageBitmap(t.files[0]), k = Math.min(1, 900 / Math.max(bmp.width, bmp.height));
       const c = document.createElement("canvas"); c.width = Math.round(bmp.width * k); c.height = Math.round(bmp.height * k);
       c.getContext("2d").drawImage(bmp, 0, 0, c.width, c.height);
       const cx = c.getContext("2d"); let alpha = false;
       try { const d = cx.getImageData(0, 0, c.width, c.height).data; for (let q = 3; q < d.length; q += 4) { if (d[q] < 250) { alpha = true; break; } } } catch (e) {}
-      const url = alpha ? c.toDataURL("image/webp", 0.82) : c.toDataURL("image/jpeg", 0.72);
+      const url = alpha ? c.toDataURL("image/webp", 0.85) : c.toDataURL("image/jpeg", 0.84);
       find(t.dataset.photo).photo = url; dirty = true; say(""); render();
     } catch (err) { say("Photo upload failed: " + (err.message || err.code || "try again")); }
   }
