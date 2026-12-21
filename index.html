@@ -32,7 +32,7 @@ main{max-width:640px;margin:auto;padding:0 16px}
 .btn{border:1px solid var(--green);background:transparent;color:var(--green);padding:8px 14px;border-radius:10px;font:500 14px "DM Sans",sans-serif;cursor:pointer}
 .btn.fill{background:var(--green);color:var(--onGreen)}
 .btn.del{border-color:#c0392b;color:#c0392b}
-.tabs{display:flex;gap:8px;margin:14px 0;overflow-x:auto}
+.tabs{display:flex;gap:8px;margin:14px 0;overflow-x:auto}.tabs button:disabled{opacity:.4;cursor:not-allowed}
 .tabs button{flex:none;border:1px solid var(--line);background:var(--card);color:var(--ink);padding:9px 16px;border-radius:99px;font:500 15px "DM Sans",sans-serif;cursor:pointer}
 .tabs button[aria-pressed="true"]{background:var(--green);color:var(--onGreen);border-color:var(--green)}
 .note{border-left:4px solid var(--brass);padding:8px 12px;margin:0 0 14px;background:var(--card);border-radius:0 8px 8px 0;font-size:14px}
@@ -57,7 +57,7 @@ select{margin-top:6px;max-width:100%;padding:6px;border-radius:8px;border:1px so
 .qty{display:flex;align-items:center;gap:8px}
 .qty button{width:34px;height:34px;border-radius:50%;border:1px solid var(--green);background:transparent;color:var(--green);font-size:20px;line-height:1;cursor:pointer}
 button:focus-visible{outline:3px solid var(--brass);outline-offset:2px}
-.qty span{min-width:18px;text-align:center;font-weight:700}
+.qty span{min-width:18px;text-align:center;font-weight:700}.qty button:disabled{opacity:.3;cursor:not-allowed}
 .panel{background:var(--card);border:1px dashed var(--brass);border-radius:12px;padding:12px;margin:0 0 12px}
 .ed{margin-top:10px;padding-top:10px;border-top:1px dashed var(--line)}
 label{display:block;font-weight:700;font-size:14px;margin:10px 0 4px}
@@ -131,14 +131,8 @@ for (const s of S.sections) if (!s.cats) {
   for (const it of (s.items || [])) { const n = it.group || ""; let c = cats.find(x => x.name === n); if (!c) { c = { id: uid(), name: n, items: [] }; cats.push(c); } delete it.group; c.items.push(it); }
   s.cats = cats; delete s.items;
 }
-/* automatic menu switching by day and time (Malaysia time) */
-for (const s of S.sections) if (s.sched === undefined && /weekday/i.test(s.title)) s.sched = { on: true, days: [2, 3, 4, 5], from: "00:00", to: "17:00" };
-if (!Array.isArray(S.closed)) S.closed = [1];
+/* opening hours (Malaysia time): a menu can be opened only inside its own time windows */
 const DAYFULL = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
-function closedToday() { try { const d = nowKL().d; return (S.closed || []).includes(d) ? DAYFULL[d] : ""; } catch (e) { return ""; } }
-function closedUI() {
-  return `<label>Closed days (a notice shows on these days)</label><div class="row" style="flex-wrap:wrap;gap:6px 12px">${DAYN.map((nm, d) => `<label style="display:flex;gap:4px;align-items:center;margin:0;font-weight:600"><input type="checkbox" data-closedday="${d}"${(S.closed || []).includes(d) ? " checked" : ""} style="width:auto;flex:none"><span>${nm}</span></label>`).join("")}</div>`;
-}
 const DAYN = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
 function nowKL() {
   const p = new Intl.DateTimeFormat("en-GB", { timeZone: "Asia/Kuala_Lumpur", weekday: "short", hour: "2-digit", minute: "2-digit", hour12: false }).formatToParts(new Date());
@@ -146,33 +140,70 @@ function nowKL() {
   let h = +g("hour"); if (h === 24) h = 0;
   return { d: { Sun: 0, Mon: 1, Tue: 2, Wed: 3, Thu: 4, Fri: 5, Sat: 6 }[g("weekday")], m: h * 60 + +g("minute") };
 }
-function schedOn(s, n) {
-  const c = s.sched; if (!c || !c.on) return false;
+function inWin(c, n) {
+  if (!c || c.on === false) return false;
   const t = x => { const [h, m] = String(x || "0:0").split(":"); return +h * 60 + +m; };
-  const a = t(c.from), b = t(c.to), days = c.days || [];
+  const a = t(c.from); let b = t(c.to); if (b === 1439) b = 1440;
+  const days = c.days || [];
   if (a <= b) return days.includes(n.d) && n.m >= a && n.m < b;
   return (days.includes(n.d) && n.m >= a) || (days.includes((n.d + 6) % 7) && n.m < b);
 }
-function autoPick() {
-  let n; try { n = nowKL(); } catch (e) { return 0; }
-  const cl = S.closed || [];
-  if (cl.includes(n.d) && cl.length < 7) { let d = n.d; for (let k = 0; k < 7 && cl.includes(d); k++) d = (d + 1) % 7; n = { d, m: 600 }; }
-  let i = S.sections.findIndex(s => schedOn(s, n));
-  if (i < 0) i = S.sections.findIndex(s => !(s.sched && s.sched.on));
-  return i < 0 ? 0 : i;
+if (!Array.isArray(S.closed)) S.closed = [1];
+if (S.breakTime === undefined) S.breakTime = { on: true, days: [2, 3, 4, 5, 6], from: "14:00", to: "17:00" };
+for (const s of S.sections) if (s.avail === undefined) {
+  if (/weekday/i.test(s.title)) s.avail = [{ days: [2, 3, 4, 5], from: "10:00", to: "14:00" }];
+  else if (/weekend|night/i.test(s.title)) s.avail = [{ days: [2, 3, 4, 5, 6], from: "17:00", to: "21:00" }, { days: [6], from: "10:00", to: "14:00" }, { days: [0], from: "00:00", to: "23:59" }];
 }
-function schedUI(s) {
-  const c = s.sched || {};
-  let h = `<label style="display:flex;gap:10px;align-items:center;margin-top:12px;font-weight:600"><input type="checkbox" data-schedon="1"${c.on ? " checked" : ""} style="width:auto;flex:none"><span>Show this menu automatically on certain days and times (Malaysia time)</span></label>`;
+function openAt(n) {
+  const none = why => ({ open: S.sections.map(() => false), why });
+  if ((S.closed || []).includes(n.d)) return { open: S.sections.map(() => true), why: "closed", viewOnly: true };
+  if (inWin(S.breakTime, n)) return none("break");
+  const open = S.sections.map(s => !(s.avail && s.avail.length) || s.avail.some(w => inWin(w, n)));
+  return { open, why: open.some(Boolean) ? "" : "off" };
+}
+function nowState() {
+  const all = { open: S.sections.map(() => true), why: "", n: null };
+  if (edit) return all;
+  let n; try { n = nowKL(); } catch (e) { return all; }
+  const r = openAt(n); r.n = n; return r;
+}
+function fmtMin(m) { const H = Math.floor(m / 60), M = m % 60; return (H % 12 || 12) + ":" + String(M).padStart(2, "0") + (H >= 12 ? "pm" : "am"); }
+function nextOpen(pred) {
+  let n0; try { n0 = nowKL(); } catch (e) { return ""; }
+  const base = Math.ceil((n0.m + 1) / 15) * 15;
+  for (let k = 0; k < 8 * 96; k++) {
+    const tot = base + 15 * k, n = { d: (n0.d + Math.floor(tot / 1440)) % 7, m: tot % 1440 };
+    { const r = openAt(n); if (!r.viewOnly && pred(r.open)) return (tot < 1440 ? "" : DAYFULL[n.d] + " ") + fmtMin(n.m); }
+  }
+  return "";
+}
+let viewOnly = false;
+const whenTxt = x => x ? (/^\d/.test(x) ? "at " : "on ") + x : "";
+function closedUI() {
+  return `<label>Closed days (menus and ordering are blocked all day)</label><div class="row" style="flex-wrap:wrap;gap:6px 12px">${DAYN.map((nm, d) => `<label style="display:flex;gap:4px;align-items:center;margin:0;font-weight:600"><input type="checkbox" data-closedday="${d}"${(S.closed || []).includes(d) ? " checked" : ""} style="width:auto;flex:none"><span>${nm}</span></label>`).join("")}</div>`;
+}
+function breakUI() {
+  const c = S.breakTime || {};
+  let h = `<label style="display:flex;gap:10px;align-items:center;margin-top:12px;font-weight:600"><input type="checkbox" data-breakon="1"${c.on ? " checked" : ""} style="width:auto;flex:none"><span>Break time: block the menus and ordering</span></label>`;
   if (c.on) {
-    h += `<div class="row" style="flex-wrap:wrap;gap:6px 12px;margin-top:8px">${DAYN.map((nm, d) => `<label style="display:flex;gap:4px;align-items:center;margin:0;font-weight:600"><input type="checkbox" data-schedday="${d}"${(c.days || []).includes(d) ? " checked" : ""} style="width:auto;flex:none"><span>${nm}</span></label>`).join("")}</div>`;
-    h += `<div class="row" style="gap:10px;margin-top:8px"><div style="flex:1"><label style="margin-top:0">From</label><input type="time" data-schedtime="from" value="${esc(c.from || "00:00")}"></div><div style="flex:1"><label style="margin-top:0">Until</label><input type="time" data-schedtime="to" value="${esc(c.to || "18:00")}"></div></div>`;
-  } else h += `<p class="desc">Without a schedule, this menu shows whenever no other menu's schedule applies.</p>`;
+    h += `<div class="row" style="flex-wrap:wrap;gap:6px 12px;margin-top:8px">${DAYN.map((nm, d) => `<label style="display:flex;gap:4px;align-items:center;margin:0;font-weight:600"><input type="checkbox" data-breakday="${d}"${(c.days || []).includes(d) ? " checked" : ""} style="width:auto;flex:none"><span>${nm}</span></label>`).join("")}</div>`;
+    h += `<div class="row" style="gap:10px;margin-top:8px"><div style="flex:1"><label style="margin-top:0">From</label><input type="time" data-breaktime="from" value="${esc(c.from || "14:00")}"></div><div style="flex:1"><label style="margin-top:0">Until</label><input type="time" data-breaktime="to" value="${esc(c.to || "17:00")}"></div></div>`;
+  }
   return h;
 }
-active = autoPick();
-let userPicked = false, lastAuto = active;
-function recheckMenu() { if (userPicked || edit) return; const i = autoPick(); if (i !== lastAuto) { lastAuto = i; active = i; render(); } }
+function availUI(s) {
+  const a = s.avail || [];
+  let h = `<label>When customers can open this menu (Malaysia time)</label>`;
+  if (!a.length) h += `<p class="desc">No time windows: this menu is open all the time (except closed days and break time).</p>`;
+  a.forEach((w, i) => {
+    h += `<div class="panel" style="margin:8px 0"><div class="row" style="flex-wrap:wrap;gap:6px 12px">${DAYN.map((nm, d) => `<label style="display:flex;gap:4px;align-items:center;margin:0;font-weight:600"><input type="checkbox" data-avday="${i}|${d}"${(w.days || []).includes(d) ? " checked" : ""} style="width:auto;flex:none"><span>${nm}</span></label>`).join("")}</div><div class="row" style="gap:10px;margin-top:8px"><div style="flex:1"><label style="margin-top:0">From</label><input type="time" data-avtime="${i}|from" value="${esc(w.from || "10:00")}"></div><div style="flex:1"><label style="margin-top:0">Until</label><input type="time" data-avtime="${i}|to" value="${esc(w.to || "14:00")}"></div></div><div class="row"><button class="btn del" data-act="avdel" data-i="${i}">Remove this time window</button></div></div>`;
+  });
+  return h + `<div class="row"><button class="btn" data-act="avadd">+ Add time window</button></div>`;
+}
+let lastSig = "";
+const sigNow = () => { const st = nowState(); return st.open.join(",") + "|" + st.why; };
+lastSig = sigNow();
+function recheckMenu() { if (edit) return; const sg = sigNow(); if (sg !== lastSig) { lastSig = sg; render(); } }
 setInterval(recheckMenu, 30000);
 document.addEventListener("visibilitychange", () => { if (!document.hidden) recheckMenu(); });
 const all = () => S.sections.flatMap(s => s.cats.flatMap(c => c.items));
@@ -211,7 +242,7 @@ function itemHTML(it) {
   const so = sopts(it);
   const ssel = so.length && q ? Array.from({ length: q }, (_, n) => `<br><span class="desc">Sauce${q > 1 ? " " + (n + 1) : ""}: </span><select data-spick="${it.id}" data-n="${n}" aria-label="Sauce ${n + 1} for ${esc(it.name)}">${so.map(c => `<option${((spick[it.id] && spick[it.id][n]) || so[0]) === c ? " selected" : ""}>${esc(c)}</option>`).join("")}</select>`).join("") : "";
   let h = `<div class="item">${it.photo ? `<div class="bigpic">${pic}</div>` : ""}<div class="top">${it.photo ? "" : `<div class="pic">${pic}</div>`}<div class="info"><div class="name">${esc(it.name)}</div>${it.desc ? `<div class="desc">${esc(it.desc)}</div>` : ""}${priceLine(it) ? `<div class="price">${priceLine(it)}</div>` : ""}</div>
-  <div class="qty"><button data-d="-1" data-id="${it.id}" aria-label="Remove one ${esc(it.name)}">−</button><span>${q}</span><button data-d="1" data-id="${it.id}" aria-label="Add one ${esc(it.name)}">+</button></div></div>${q ? `<div class="choices"><input class="rem" data-frem="${it.id}" value="${esc(foodRem[it.id] || "")}" placeholder="Remarks, e.g. no spicy" aria-label="Remarks for ${esc(it.name)}">${dsel2}${ssel}${sel}</div>` : ""}`;
+  <div class="qty"><button data-d="-1" data-id="${it.id}"${viewOnly ? " disabled" : ""} aria-label="Remove one ${esc(it.name)}">−</button><span>${q}</span><button data-d="1" data-id="${it.id}"${viewOnly ? " disabled" : ""} aria-label="Add one ${esc(it.name)}">+</button></div></div>${q ? `<div class="choices"><input class="rem" data-frem="${it.id}" value="${esc(foodRem[it.id] || "")}" placeholder="Remarks, e.g. no spicy" aria-label="Remarks for ${esc(it.name)}">${dsel2}${ssel}${sel}</div>` : ""}`;
   if (edit) {
     h += `<div class="row"><button class="btn" data-act="toggle" data-id="${it.id}">${editId === it.id ? "Close" : "Edit"}</button><button class="btn" data-act="up" data-id="${it.id}">Move up</button><button class="btn" data-act="down" data-id="${it.id}">Move down</button></div>`;
     if (editId === it.id) h += `<div class="ed">
@@ -255,12 +286,18 @@ function render() {
   applyBg();
   if (active >= S.sections.length) active = Math.max(0, S.sections.length - 1);
   let h = "";
-  if (edit) h += `<div class="panel"><b>Café details</b><label>Logo (shown beside the name)</label><input type="file" accept="image/*" data-logo="1">${S.logo ? `<div class="row"><button class="btn" data-act="rmlogo">Remove logo</button></div>` : ""}<label>Page background image</label><input type="file" accept="image/*" data-bg="1">${S.bg ? `<label>Fade over image (higher = easier to read)</label><input type="range" min="0" max="90" value="${+(S.bgFade ?? 55)}" data-bgfade="1"><label>Menu card see-through (higher = more of the image shows)</label><input type="range" min="0" max="90" value="${+(S.cardTrans ?? 50)}" data-cardtrans="1"><label>Menu card blur (0 = sharp, higher = more frosted)</label><input type="range" min="0" max="30" value="${+(S.cardBlur ?? 10)}" data-cardblur="1"><div class="row"><button class="btn" data-act="rmbg">Remove background image</button></div>` : ""}<label>Page background colour</label><input type="color" data-bgcolor="1" value="${S.bgColor || "#f5f6f1"}">${S.bgColor ? `<div class="row"><button class="btn" data-act="rmbgcolor">Reset colour</button></div>` : ""}${closedUI()}<label>Café name</label><input data-s="shop" value="${esc(S.shop)}"><label>WhatsApp number for orders (country code, digits only)</label><input data-s="number" inputmode="numeric" value="${esc(S.number)}"><label>Change owner password (min 6 characters)</label><input id="newpw" type="password" autocomplete="new-password"><div class="row"><button class="btn" data-act="setpw">Change password</button></div></div>`;
-  { const cd = closedToday(); if (cd) h += `<p class="note">We are closed today (${cd}). You can still look at the menu and pre-order for another day.</p>`; }
-  h += `<nav class="tabs" aria-label="Menus">${S.sections.map((s, i) => (edit || i === active) ? `<button data-tab="${i}" aria-pressed="${i === active}">${esc(s.title)}</button>` : "").join("")}${edit ? `<button data-act="addsec">+ Menu</button>` : ""}</nav>`;
+  if (edit) h += `<div class="panel"><b>Café details</b><label>Logo (shown beside the name)</label><input type="file" accept="image/*" data-logo="1">${S.logo ? `<div class="row"><button class="btn" data-act="rmlogo">Remove logo</button></div>` : ""}<label>Page background image</label><input type="file" accept="image/*" data-bg="1">${S.bg ? `<label>Fade over image (higher = easier to read)</label><input type="range" min="0" max="90" value="${+(S.bgFade ?? 55)}" data-bgfade="1"><label>Menu card see-through (higher = more of the image shows)</label><input type="range" min="0" max="90" value="${+(S.cardTrans ?? 50)}" data-cardtrans="1"><label>Menu card blur (0 = sharp, higher = more frosted)</label><input type="range" min="0" max="30" value="${+(S.cardBlur ?? 10)}" data-cardblur="1"><div class="row"><button class="btn" data-act="rmbg">Remove background image</button></div>` : ""}<label>Page background colour</label><input type="color" data-bgcolor="1" value="${S.bgColor || "#f5f6f1"}">${S.bgColor ? `<div class="row"><button class="btn" data-act="rmbgcolor">Reset colour</button></div>` : ""}${closedUI()}${breakUI()}<label>Café name</label><input data-s="shop" value="${esc(S.shop)}"><label>WhatsApp number for orders (country code, digits only)</label><input data-s="number" inputmode="numeric" value="${esc(S.number)}"><label>Change owner password (min 6 characters)</label><input id="newpw" type="password" autocomplete="new-password"><div class="row"><button class="btn" data-act="setpw">Change password</button></div></div>`;
+  const st = nowState();
+  if (!st.open[active]) { const oi = st.open.findIndex(Boolean); if (oi >= 0) active = oi; }
+  viewOnly = !edit && !!st.viewOnly;
+  const none = !edit && !st.open.some(Boolean);
+  h += `<nav class="tabs" aria-label="Menus">${S.sections.map((s, i) => `<button data-tab="${i}" aria-pressed="${i === active}"${st.open[i] ? "" : " disabled"}>${esc(s.title)}</button>`).join("")}${edit ? `<button data-act="addsec">+ Menu</button>` : ""}</nav>`;
+  if (viewOnly) { const nx = whenTxt(nextOpen(o => o.some(Boolean))); h += `<p class="note">We are closed today (${DAYFULL[st.n.d]}). You can look at the menus, but ordering is not available.${nx ? " We take orders again " + nx + "." : ""}</p>`; }
+  else if (none) { const nx = whenTxt(nextOpen(o => o.some(Boolean))); h += `<p class="note">${st.why === "closed" ? "We are closed today (" + DAYFULL[st.n.d] + ")." : st.why === "break" ? "Break time. Our menus and ordering are paused." : "We are closed right now."}${nx ? " We open again " + nx + "." : ""}</p>`; }
+  else S.sections.forEach((x, i) => { if (!st.open[i]) { const nx = whenTxt(nextOpen(o => o[i])); h += `<p class="note">${esc(x.title)} is not available right now.${nx ? " Available again " + nx + "." : ""}</p>`; } });
   const s = S.sections[active];
-  if (s) {
-    if (edit) h += `<div class="panel"><b>This menu</b><label>Menu name</label><input data-sec="title" value="${esc(s.title)}"><label>Notice shown above the menu (optional)</label><input data-sec="note" value="${esc(s.note)}">${schedUI(s)}<div class="row"><button class="btn fill" data-act="addcat">+ Add category</button><button class="btn del" data-act="delsec">${armed === "s" + active ? "Tap again to delete menu" : "Delete menu"}</button></div></div>`;
+  if (s && !none) {
+    if (edit) h += `<div class="panel"><b>This menu</b><label>Menu name</label><input data-sec="title" value="${esc(s.title)}"><label>Notice shown above the menu (optional)</label><input data-sec="note" value="${esc(s.note)}">${availUI(s)}<div class="row"><button class="btn fill" data-act="addcat">+ Add category</button><button class="btn del" data-act="delsec">${armed === "s" + active ? "Tap again to delete menu" : "Delete menu"}</button></div></div>`;
     else if (s.note) h += `<p class="note">${esc(s.note)}</p>`;
     const shown = edit ? s.cats : s.cats.filter(c => c.items.length);
     if (!edit && shown.length > 1) h += `<nav class="chips" aria-label="Categories">${shown.map(c => `<button data-jump="${c.id}">${esc((c.name || "Menu").replace(/\s+(ONLY|Time:).*$/i, ""))}</button>`).join("")}</nav>`;
@@ -275,6 +312,7 @@ function render() {
     if (!shown.length) h += `<p class="desc">${edit ? "No categories yet. Tap + Add category." : "This menu is coming soon."}</p>`;
   }
   $("app").innerHTML = h;
+  { const sb = $("send"); if (sb) sb.disabled = none || viewOnly; }
   total();
   ownerBar();
 }
@@ -289,9 +327,9 @@ const swap = (a, i, j) => { if (j >= 0 && j < a.length) { [a[i], a[j]] = [a[j], 
 document.addEventListener("click", async e => {
   const b = e.target.closest("button"); if (!b) return;
   const id = b.dataset.id, act = b.dataset.act, sec = S.sections[active], cid = b.dataset.cat;
-  if (b.dataset.tab) { userPicked = true; active = +b.dataset.tab; editId = null; armed = ""; render(); return; }
+  if (b.dataset.tab) { if (!nowState().open[+b.dataset.tab]) return; active = +b.dataset.tab; editId = null; armed = ""; render(); return; }
   if (b.dataset.jump) { const el = $("cat-" + b.dataset.jump); if (el) el.scrollIntoView({ behavior: "smooth", block: "start" }); return; }
-  if (b.dataset.d) { qty[id] = Math.max(0, (qty[id] || 0) + +b.dataset.d); render(); return; }
+  if (b.dataset.d) { if (viewOnly) return; qty[id] = Math.max(0, (qty[id] || 0) + +b.dataset.d); render(); return; }
   if (!act) return;
   if (!["delitem", "delsec", "delcat"].includes(act)) armed = "";
   if (act === "mode") { edit = !edit; editId = null; render(); }
@@ -310,6 +348,8 @@ document.addEventListener("click", async e => {
   else if (act === "rmbgcolor") { S.bgColor = ""; dirty = true; render(); }
   else if (act === "copy") { const ta = $("otext"); ta.focus(); ta.select(); ta.setSelectionRange(0, 99999); try { await navigator.clipboard.writeText(ta.value); } catch (err) { try { document.execCommand("copy"); } catch (e2) {} } b.textContent = "Copied ✓"; }
   else if (act === "setpw") { const v = $("newpw").value; if (v.length < 6) { say("Password must be at least 6 characters."); } else { S.ph = await hash(v); dirty = true; $("newpw").value = ""; say("Password changed. Download the updated page to keep it."); ownerBar(); } }
+  else if (act === "avadd") { sec.avail = sec.avail || []; sec.avail.push({ days: [2, 3, 4, 5], from: "10:00", to: "14:00" }); dirty = true; render(); }
+  else if (act === "avdel") { sec.avail.splice(+b.dataset.i, 1); dirty = true; render(); }
   else if (act === "save") save();
 });
 document.addEventListener("input", e => {
@@ -331,9 +371,11 @@ document.addEventListener("change", async e => {
   if (e.target.dataset && e.target.dataset.cold) { find(e.target.dataset.cold).cold = e.target.checked; dirty = true; ownerBar(); return; }
   if (e.target.dataset && e.target.dataset.isdrink) { find(e.target.dataset.isdrink).dopt = e.target.checked; dirty = true; ownerBar(); return; }
   if (e.target.dataset && e.target.dataset.closedday !== undefined) { const d = +e.target.dataset.closedday; const set = new Set(S.closed || []); if (e.target.checked) set.add(d); else set.delete(d); S.closed = [...set].sort(); dirty = true; render(); return; }
-  if (e.target.dataset && e.target.dataset.schedon) { const sc = S.sections[active]; sc.sched = sc.sched || { days: [2, 3, 4, 5], from: "00:00", to: "17:00" }; sc.sched.on = e.target.checked; dirty = true; render(); return; }
-  if (e.target.dataset && e.target.dataset.schedday !== undefined) { const sc = S.sections[active]; const d = +e.target.dataset.schedday; const set = new Set(sc.sched.days || []); if (e.target.checked) set.add(d); else set.delete(d); sc.sched.days = [...set].sort(); dirty = true; ownerBar(); return; }
-  if (e.target.dataset && e.target.dataset.schedtime) { S.sections[active].sched[e.target.dataset.schedtime] = e.target.value; dirty = true; ownerBar(); return; }
+  if (e.target.dataset && e.target.dataset.avday !== undefined) { const [i, d] = e.target.dataset.avday.split("|").map(Number); const w = S.sections[active].avail[i]; const set = new Set(w.days || []); if (e.target.checked) set.add(d); else set.delete(d); w.days = [...set].sort(); dirty = true; ownerBar(); return; }
+  if (e.target.dataset && e.target.dataset.avtime) { const [i, k] = e.target.dataset.avtime.split("|"); S.sections[active].avail[+i][k] = e.target.value; dirty = true; ownerBar(); return; }
+  if (e.target.dataset && e.target.dataset.breakon) { S.breakTime = S.breakTime || { days: [2, 3, 4, 5], from: "14:00", to: "17:00" }; S.breakTime.on = e.target.checked; dirty = true; render(); return; }
+  if (e.target.dataset && e.target.dataset.breakday !== undefined) { const d = +e.target.dataset.breakday; const set = new Set(S.breakTime.days || []); if (e.target.checked) set.add(d); else set.delete(d); S.breakTime.days = [...set].sort(); dirty = true; ownerBar(); return; }
+  if (e.target.dataset && e.target.dataset.breaktime) { S.breakTime[e.target.dataset.breaktime] = e.target.value; dirty = true; ownerBar(); return; }
   if (e.target.dataset && e.target.dataset.catdrink) { S.sections[active].cats.find(c => c.id === e.target.dataset.catdrink).drink = e.target.checked; dirty = true; ownerBar(); return; }
   if (e.target.dataset && e.target.dataset.nosauce) { find(e.target.dataset.nosauce).nosauce = !e.target.checked; dirty = true; ownerBar(); return; }
   const t = e.target;
