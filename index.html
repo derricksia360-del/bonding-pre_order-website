@@ -155,7 +155,7 @@ for (const s of S.sections) if (s.avail === undefined) {
   else if (/weekend|night/i.test(s.title)) s.avail = [{ days: [2, 3, 4, 5, 6], from: "17:00", to: "21:00" }, { days: [6], from: "10:00", to: "14:00" }, { days: [0], from: "00:00", to: "23:59" }];
 }
 function openAt(n) {
-  const none = why => ({ open: S.sections.map(() => false), why });
+  const none = why => ({ open: S.sections.map(() => true), why, viewOnly: true });
   if ((S.closed || []).includes(n.d)) return { open: S.sections.map(() => true), why: "closed", viewOnly: true };
   if (inWin(S.breakTime, n)) return none("break");
   const open = S.sections.map(s => !(s.avail && s.avail.length) || s.avail.some(w => inWin(w, n)));
@@ -184,7 +184,7 @@ function closedUI() {
 }
 function breakUI() {
   const c = S.breakTime || {};
-  let h = `<label style="display:flex;gap:10px;align-items:center;margin-top:12px;font-weight:600"><input type="checkbox" data-breakon="1"${c.on ? " checked" : ""} style="width:auto;flex:none"><span>Break time: block the menus and ordering</span></label>`;
+  let h = `<label style="display:flex;gap:10px;align-items:center;margin-top:12px;font-weight:600"><input type="checkbox" data-breakon="1"${c.on ? " checked" : ""} style="width:auto;flex:none"><span>Break time: block ordering (menus can still be viewed)</span></label>`;
   if (c.on) {
     h += `<div class="row" style="flex-wrap:wrap;gap:6px 12px;margin-top:8px">${DAYN.map((nm, d) => `<label style="display:flex;gap:4px;align-items:center;margin:0;font-weight:600"><input type="checkbox" data-breakday="${d}"${(c.days || []).includes(d) ? " checked" : ""} style="width:auto;flex:none"><span>${nm}</span></label>`).join("")}</div>`;
     h += `<div class="row" style="gap:10px;margin-top:8px"><div style="flex:1"><label style="margin-top:0">From</label><input type="time" data-breaktime="from" value="${esc(c.from || "14:00")}"></div><div style="flex:1"><label style="margin-top:0">Until</label><input type="time" data-breaktime="to" value="${esc(c.to || "17:00")}"></div></div>`;
@@ -292,7 +292,7 @@ function render() {
   viewOnly = !edit && !!st.viewOnly;
   const none = !edit && !st.open.some(Boolean);
   h += `<nav class="tabs" aria-label="Menus">${S.sections.map((s, i) => `<button data-tab="${i}" aria-pressed="${i === active}"${st.open[i] ? "" : " disabled"}>${esc(s.title)}</button>`).join("")}${edit ? `<button data-act="addsec">+ Menu</button>` : ""}</nav>`;
-  if (viewOnly) { const nx = whenTxt(nextOpen(o => o.some(Boolean))); h += `<p class="note">We are closed today (${DAYFULL[st.n.d]}). You can look at the menus, but ordering is not available.${nx ? " We take orders again " + nx + "." : ""}</p>`; }
+  if (viewOnly) { const nx = whenTxt(nextOpen(o => o.some(Boolean))); h += `<p class="note">${st.why === "break" ? "Break time." : st.why === "off" ? "We are closed right now." : "We are closed today (" + DAYFULL[st.n.d] + ")."} You can look at the menus, but ordering is not available.${nx ? " We take orders again " + nx + "." : ""}</p>`; }
   else if (none) { const nx = whenTxt(nextOpen(o => o.some(Boolean))); h += `<p class="note">${st.why === "closed" ? "We are closed today (" + DAYFULL[st.n.d] + ")." : st.why === "break" ? "Break time. Our menus and ordering are paused." : "We are closed right now."}${nx ? " We open again " + nx + "." : ""}</p>`; }
   else S.sections.forEach((x, i) => { if (!st.open[i]) { const nx = whenTxt(nextOpen(o => o[i])); h += `<p class="note">${esc(x.title)} is not available right now.${nx ? " Available again " + nx + "." : ""}</p>`; } });
   const s = S.sections[active];
