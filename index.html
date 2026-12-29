@@ -504,6 +504,25 @@ $("send").addEventListener("click", () => {
   $("done").scrollIntoView({ behavior: "smooth", block: "center" });
 });
 
+/* start a fresh order once the customer comes back from WhatsApp */
+let sentOrder = false, leftPage = false;
+function resetOrder() {
+  sentOrder = leftPage = false;
+  [qty, gpick, pick, spick, rem, foodRem, dsel, drem].forEach(o => Object.keys(o).forEach(k => delete o[k]));
+  ["cname", "ctime", "cpax", "cnote"].forEach(id => { $(id).value = ""; });
+  $("babychair").setAttribute("aria-pressed", "false");
+  $("err").textContent = "";
+  $("done").innerHTML = `<div class="panel"><b>Ready for a new order</b><p class="desc">Your last order was cleared from this page. If you have not pressed Send in WhatsApp yet, please do so there.</p></div>`;
+  picked = false; active = 0; lastSig = sigNow();
+  render();
+  window.scrollTo(0, 0);
+}
+document.addEventListener("click", e => { if (!edit && e.target.closest && e.target.closest("#wa")) sentOrder = true; });
+document.addEventListener("visibilitychange", () => {
+  if (!sentOrder) return;
+  if (document.hidden) leftPage = true; else if (leftPage) resetOrder();
+});
+
 /* in-app browser helper (WhatsApp, Facebook, Instagram, etc.) */
 (function () {
   const ua = navigator.userAgent || "";
