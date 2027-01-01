@@ -530,7 +530,7 @@ async function ghPublish() {
     const live = await (await call(`${repo}/git/blobs/${meta.sha}`, "application/vnd.github.raw+json")).text();
     const doc = new DOMParser().parseFromString(live, "text/html"), st = doc.getElementById("state");
     const liveRev = st ? +JSON.parse(st.textContent).rev || 0 : 0;
-    if (liveRev > lastRev) throw new Error("GitHub has a newer version than this page. Wait a few minutes, reload, then make your changes again.");
+    if (liveRev > lastRev) throw new Error("GitHub has a newer version than this page. Tap Load latest version, then make your changes again.");
     const oldRev = S.rev; S.rev = Date.now();
     let page; try { page = buildPage(); } catch (e) { S.rev = oldRev; throw e; }
     const content = await new Promise((res, rej) => { const r = new FileReader(); r.onload = () => res(r.result.split(",")[1]); r.onerror = rej; r.readAsDataURL(new Blob([page])); });
@@ -538,7 +538,14 @@ async function ghPublish() {
     lastRev = S.rev;
     for (const k in v) ghSet(k, v[k]); ghSet("token", token); $("gh_token").value = "";
     dirty = false; ownerBar(); msg("Published. Your website should update in a few minutes.");
-  } catch (err) { msg("Not published: " + (err.message || "check your internet and try again")); }
+  } catch (err) { msg("Not published: " + (err.message || "check your internet and try again"));
+    const el = $("ghmsg");
+    if (el && /newer version/.test(err.message)) {
+      const b = document.createElement("button"); b.type = "button"; b.className = "btn fill"; b.textContent = "Load latest version";
+      b.onclick = () => location.replace(location.pathname + "?v=" + Date.now());
+      el.appendChild(document.createElement("br")); el.appendChild(b);
+    }
+  }
   ghBusy = false;
 }
 document.addEventListener("click", e => { if (canEdit && !rtEdit && e.target.closest && e.target.closest("[data-gh]")) ghPanel(); });
