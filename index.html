@@ -382,7 +382,7 @@ function total() { $("total").textContent = rm(all().reduce((a, it) => a + lineT
 function ownerBar() {
   const o = $("owner"); o.hidden = !canEdit;
   if (!canEdit) return;
-  o.innerHTML = `<button class="btn ${edit ? "fill" : ""}" data-act="mode">${edit ? "Done editing" : "Edit menu"}</button>${dirty ? `<button class="btn fill" data-act="save">${rtEdit ? "Save changes" : "Download updated page"}</button>` : ""}`;
+  o.innerHTML = `<button class="btn ${edit ? "fill" : ""}" data-act="mode">${edit ? "Done editing" : "Edit menu"}</button>${dirty ? `<button class="btn fill" data-act="save">${rtEdit ? "Save changes" : "Download updated page"}</button>` : ""}${rtEdit ? "" : `<button class="btn" data-gh="1">Publish to GitHub</button>`}`;
 }
 const swap = (a, i, j) => { if (j >= 0 && j < a.length) { [a[i], a[j]] = [a[j], a[i]]; dirty = true; } };
 
@@ -477,6 +477,62 @@ document.addEventListener("change", async e => {
   }
 });
 
+function buildPage() {
+    const json = stateJSON();
+    const html = SRC.replace(/(<script type="application\/json" id="state">)[\s\S]*?(<\/script>)/, (m, a1, a2) => a1 + json + a2);
+    return html;
+}
+/* publish straight to the GitHub repository; the token stays in this browser only */
+const ghGet = k => { try { return localStorage.getItem("gh_" + k) || ""; } catch (e) { return ""; } };
+const ghSet = (k, v) => { try { if (v) localStorage.setItem("gh_" + k, v); else localStorage.removeItem("gh_" + k); } catch (e) {} };
+const loadedRev = +S.rev || 0;
+let lastRev = loadedRev, ghBusy = false;
+function ghPanel() {
+  if ($("ghp")) return;
+  const host = location.hostname, io = host.endsWith(".github.io"), seg = location.pathname.split("/").filter(Boolean), file = seg.length && /\.html?$/i.test(seg[seg.length - 1]) ? seg.pop() : "index.html";
+  const d = { user: ghGet("user") || (io ? host.split(".")[0] : ""), repo: ghGet("repo") || (io ? seg[0] || host : ""), branch: ghGet("branch") || "main", path: ghGet("path") || file };
+  const w = document.createElement("div"); w.id = "ghp";
+  w.style.cssText = "position:fixed;inset:0;z-index:50;background:rgba(0,0,0,.5);overflow:auto;padding:60px 14px 20px";
+  const f = (k, label, type) => `<label for="gh_${k}">${label}</label><input id="gh_${k}" type="${type || "text"}" autocapitalize="off" autocorrect="off" spellcheck="false">`;
+  w.innerHTML = `<div class="panel" style="max-width:480px;margin:auto"><b>Publish to GitHub</b>${f("user", "GitHub username")}${f("repo", "Repository name")}${f("branch", "Branch")}${f("path", "File path")}${f("token", "Access token", "password")}<div class="row"><button class="btn fill" type="button" id="ghgo">Publish now</button><button class="btn" type="button" id="ghclose">Close</button><button class="btn del" type="button" id="ghforget">Forget token</button></div><p class="desc" id="ghmsg" role="status"></p></div>`;
+  document.body.appendChild(w);
+  for (const k in d) $("gh_" + k).value = d[k];
+  if (ghGet("token")) $("gh_token").placeholder = "Saved on this device";
+  $("ghclose").onclick = () => w.remove();
+  $("ghforget").onclick = () => { ghSet("token", ""); $("gh_token").value = ""; $("gh_token").placeholder = ""; $("ghmsg").textContent = "Token removed from this device."; };
+  $("ghgo").onclick = ghPublish;
+}
+async function ghPublish() {
+  if (ghBusy) return;
+  const msg = t => { const el = $("ghmsg"); if (el) el.textContent = t; };
+  const v = {}; for (const k of ["user", "repo", "branch", "path"]) v[k] = $("gh_" + k).value.trim();
+  const token = $("gh_token").value.trim() || ghGet("token");
+  if (!v.user || !v.repo || !v.branch || !v.path || !token) { msg("Fill in every box first."); return; }
+  ghBusy = true; msg("Publishing… keep this page open.");
+  const repo = `https://api.github.com/repos/${encodeURIComponent(v.user)}/${encodeURIComponent(v.repo)}`;
+  const url = `${repo}/contents/${v.path.split("/").map(encodeURIComponent).join("/")}`;
+  const call = async (u, accept, opt = {}) => {
+    const r = await fetch(u, { ...opt, cache: "no-store", headers: { Authorization: "Bearer " + token, Accept: accept } });
+    if (!r.ok) throw new Error({ 401: "The token is wrong or has expired.", 403: "The token does not have Contents: Read and write permission.", 404: "Repository, branch or file not found. Check the boxes and the token’s repository access.", 409: "The file changed on GitHub. Reload the page and try again." }[r.status] || "GitHub error " + r.status);
+    return r;
+  };
+  try {
+    const meta = await (await call(`${url}?ref=${encodeURIComponent(v.branch)}`, "application/vnd.github.object+json")).json();
+    const live = await (await call(`${repo}/git/blobs/${meta.sha}`, "application/vnd.github.raw+json")).text();
+    const doc = new DOMParser().parseFromString(live, "text/html"), st = doc.getElementById("state");
+    const liveRev = st ? +JSON.parse(st.textContent).rev || 0 : 0;
+    if (liveRev > lastRev) throw new Error("GitHub has a newer version than this page. Wait a few minutes, reload, then make your changes again.");
+    const oldRev = S.rev; S.rev = Date.now();
+    let page; try { page = buildPage(); } catch (e) { S.rev = oldRev; throw e; }
+    const content = await new Promise((res, rej) => { const r = new FileReader(); r.onload = () => res(r.result.split(",")[1]); r.onerror = rej; r.readAsDataURL(new Blob([page])); });
+    await call(url, "application/vnd.github+json", { method: "PUT", body: JSON.stringify({ message: "Update menu from website", content, sha: meta.sha, branch: v.branch }) });
+    lastRev = S.rev;
+    for (const k in v) ghSet(k, v[k]); ghSet("token", token); $("gh_token").value = "";
+    dirty = false; ownerBar(); msg("Published. Your website should update in a few minutes.");
+  } catch (err) { msg("Not published: " + (err.message || "check your internet and try again")); }
+  ghBusy = false;
+}
+document.addEventListener("click", e => { if (canEdit && !rtEdit && e.target.closest && e.target.closest("[data-gh]")) ghPanel(); });
 function downloadPage() {
   try {
     const json = stateJSON();
